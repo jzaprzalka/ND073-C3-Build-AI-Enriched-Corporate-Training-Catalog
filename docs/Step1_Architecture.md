@@ -8,4 +8,4 @@ Furthermore, The Blob documents require data enrichments provided By Built-in Az
 
 The High level diagram presents the components of the application below
 
-![](Step_1_Architecture.png)
+![](Step1_Architecture.png)
