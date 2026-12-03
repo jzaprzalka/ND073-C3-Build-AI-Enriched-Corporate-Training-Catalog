@@ -1,0 +1,10 @@
+[project]
+name = "ai-enriched-corporate-training-catalog"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "azure-data-tables>=12.7.0",
+    "jupyter>=1.1.1",
+]
