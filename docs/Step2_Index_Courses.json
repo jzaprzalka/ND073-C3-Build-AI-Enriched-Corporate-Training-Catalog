@@ -1,5 +1,5 @@
 {
-  "@odata.etag": "\"0x8DF5380FBF5953B\"",
+  "@odata.etag": "\"0x8DF53CD3828856E\"",
   "name": "courses",
   "purviewEnabled": false,
   "fields": [
@@ -107,14 +107,15 @@
     },
     {
       "name": "duration",
-      "type": "Edm.Int32",
-      "searchable": false,
-      "filterable": true,
+      "type": "Edm.String",
+      "searchable": true,
+      "filterable": false,
       "retrievable": true,
       "stored": true,
-      "sortable": true,
+      "sortable": false,
       "facetable": false,
       "key": false,
+      "analyzer": "standard.lucene",
       "synonymMaps": []
     },
     {
@@ -149,6 +150,18 @@
       "retrievable": true,
       "stored": true,
       "sortable": false,
+      "facetable": false,
+      "key": false,
+      "synonymMaps": []
+    },
+    {
+      "name": "duration_minutes",
+      "type": "Edm.Int32",
+      "searchable": false,
+      "filterable": true,
+      "retrievable": true,
+      "stored": true,
+      "sortable": true,
       "facetable": false,
       "key": false,
       "synonymMaps": []

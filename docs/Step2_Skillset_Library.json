@@ -1,5 +1,5 @@
 {
-  "@odata.etag": "\"0x8DF5383632ADB25\"",
+  "@odata.etag": "\"0x8DF53BC5BE52C2F\"",
   "name": "papers-skillset",
   "skills": [
     {
@@ -50,10 +50,7 @@
       "context": "/document/content",
       "categories": [
         "Person",
-        "Location",
-        "Organization",
-        "DateTime",
-        "PersonType"
+        "Organization"
       ],
       "defaultLanguageCode": "en",
       "inputs": [
@@ -74,20 +71,8 @@
           "targetName": "persons"
         },
         {
-          "name": "locations",
-          "targetName": "locations"
-        },
-        {
           "name": "organizations",
           "targetName": "organizations"
-        },
-        {
-          "name": "personTypes",
-          "targetName": "personTypes"
-        },
-        {
-          "name": "dateTimes",
-          "targetName": "dateTimes"
         }
       ]
     }

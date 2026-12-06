@@ -1,5 +1,5 @@
 {
-  "@odata.etag": "\"0x8DF5385871D9DE0\"",
+  "@odata.etag": "\"0x8DF53CD3874C913\"",
   "name": "courses-skillset",
   "skills": [
     {
@@ -9,7 +9,7 @@
       "inputs": [
         {
           "name": "text",
-          "source": "/document/description",
+          "source": "/document/content",
           "inputs": []
         }
       ],
@@ -47,6 +47,6 @@
   ],
   "cognitiveServices": {
     "@odata.type": "#Microsoft.Azure.Search.AIServicesByIdentity",
-    "subdomainUrl": "https://courselib-ai-services.cognitiveservices.azure.com/"
+    "subdomainUrl": "https://courselist-ai-service.cognitiveservices.azure.com/"
   }
 }

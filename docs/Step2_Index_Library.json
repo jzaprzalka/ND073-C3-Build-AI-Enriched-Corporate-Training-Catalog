@@ -1,7 +1,6 @@
 {
-  "@odata.etag": "\"0x8DF538362F5D5EB\"",
+  "@odata.etag": "\"0x8DF53BC5BB15E1D\"",
   "name": "papers",
-  "permissionFilterOption": "enabled",
   "purviewEnabled": false,
   "fields": [
     {
@@ -21,10 +20,10 @@
       "name": "title",
       "type": "Edm.String",
       "searchable": true,
-      "filterable": false,
+      "filterable": true,
       "retrievable": true,
       "stored": true,
-      "sortable": false,
+      "sortable": true,
       "facetable": false,
       "key": false,
       "synonymMaps": []
@@ -68,19 +67,6 @@
       "synonymMaps": []
     },
     {
-      "name": "locations",
-      "type": "Collection(Edm.String)",
-      "searchable": true,
-      "filterable": true,
-      "retrievable": true,
-      "stored": true,
-      "sortable": false,
-      "facetable": true,
-      "key": false,
-      "analyzer": "standard.lucene",
-      "synonymMaps": []
-    },
-    {
       "name": "organizations",
       "type": "Collection(Edm.String)",
       "searchable": true,
@@ -94,57 +80,7 @@
       "synonymMaps": []
     },
     {
-      "name": "dateTimes",
-      "type": "Collection(Edm.String)",
-      "searchable": true,
-      "filterable": false,
-      "retrievable": true,
-      "stored": true,
-      "sortable": false,
-      "facetable": false,
-      "key": false,
-      "analyzer": "standard.lucene",
-      "synonymMaps": []
-    },
-    {
-      "name": "personTypes",
-      "type": "Collection(Edm.String)",
-      "searchable": true,
-      "filterable": true,
-      "retrievable": true,
-      "stored": true,
-      "sortable": false,
-      "facetable": true,
-      "key": false,
-      "analyzer": "standard.lucene",
-      "synonymMaps": []
-    },
-    {
-      "name": "metadata_storage_size",
-      "type": "Edm.Int64",
-      "searchable": false,
-      "filterable": false,
-      "retrievable": false,
-      "stored": true,
-      "sortable": false,
-      "facetable": false,
-      "key": false,
-      "synonymMaps": []
-    },
-    {
-      "name": "metadata_storage_last_modified",
-      "type": "Edm.DateTimeOffset",
-      "searchable": false,
-      "filterable": false,
-      "retrievable": false,
-      "stored": true,
-      "sortable": false,
-      "facetable": false,
-      "key": false,
-      "synonymMaps": []
-    },
-    {
-      "name": "metadata_storage_file_extension",
+      "name": "metadata_language",
       "type": "Edm.String",
       "searchable": false,
       "filterable": false,
@@ -153,55 +89,6 @@
       "sortable": false,
       "facetable": false,
       "key": false,
-      "synonymMaps": []
-    },
-    {
-      "name": "metadata_content_type",
-      "type": "Edm.String",
-      "searchable": false,
-      "filterable": false,
-      "retrievable": false,
-      "stored": true,
-      "sortable": false,
-      "facetable": false,
-      "key": false,
-      "synonymMaps": []
-    },
-    {
-      "name": "metadata_author",
-      "type": "Edm.String",
-      "searchable": false,
-      "filterable": false,
-      "retrievable": false,
-      "stored": true,
-      "sortable": false,
-      "facetable": false,
-      "key": false,
-      "synonymMaps": []
-    },
-    {
-      "name": "metadata_title",
-      "type": "Edm.String",
-      "searchable": false,
-      "filterable": false,
-      "retrievable": false,
-      "stored": true,
-      "sortable": false,
-      "facetable": false,
-      "key": false,
-      "synonymMaps": []
-    },
-    {
-      "name": "RbacScope",
-      "type": "Edm.String",
-      "searchable": false,
-      "filterable": true,
-      "retrievable": false,
-      "stored": true,
-      "sortable": true,
-      "facetable": false,
-      "key": false,
-      "permissionFilter": "rbacScope",
       "synonymMaps": []
     }
   ],
