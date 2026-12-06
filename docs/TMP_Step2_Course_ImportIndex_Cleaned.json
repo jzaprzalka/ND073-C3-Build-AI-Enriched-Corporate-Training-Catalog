@@ -1,0 +1,113 @@
+[
+  {
+    "name": "Key",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": false,
+    "filterable": false,
+    "sortable": false,
+    "facetable": false
+  },
+  {
+    "name": "source",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": false,
+    "filterable": true,
+    "sortable": false,
+    "facetable": true
+  },
+  {
+    "name": "title",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": true,
+    "analyzer": "standard.lucene",
+    "filterable": false,
+    "sortable": true,
+    "facetable": false
+  },
+  {
+    "name": "instructor",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": true,
+    "analyzer": "standard.lucene",
+    "filterable": true,
+    "sortable": false,
+    "facetable": true
+  },
+  {
+    "name": "level",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": true,
+    "analyzer": "standard.lucene",
+    "filterable": true,
+    "sortable": true,
+    "facetable": true
+  },
+  {
+    "name": "role",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": true,
+    "analyzer": "standard.lucene",
+    "filterable": true,
+    "sortable": false,
+    "facetable": true
+  },
+  {
+    "name": "product",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": true,
+    "analyzer": "standard.lucene",
+    "filterable": true,
+    "sortable": false,
+    "facetable": true
+  },
+  {
+    "name": "duration",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": true,
+    "analyzer": "standard.lucene",
+    "filterable": false,
+    "sortable": false,
+    "facetable": false
+  },
+  {
+    "name": "duration_minutes",
+    "type": "Edm.Int32",
+    "retrievable": true,
+    "filterable": true,
+    "sortable": true,
+    "facetable": false
+  },
+  {
+    "name": "rating_count",
+    "type": "Edm.Int32",
+    "retrievable": true,
+    "filterable": true,
+    "sortable": true,
+    "facetable": false
+  },
+  {
+    "name": "rating_average",
+    "type": "Edm.Double",
+    "retrievable": true,
+    "filterable": true,
+    "sortable": true,
+    "facetable": true
+  },
+  {
+    "name": "url",
+    "type": "Edm.String",
+    "retrievable": true,
+    "searchable": false,
+    "filterable": false,
+    "sortable": false,
+    "facetable": false
+  }
+]

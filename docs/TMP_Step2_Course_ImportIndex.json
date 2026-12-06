@@ -69,7 +69,9 @@
   },
   {
     "name": "duration",
-    "type": "Edm.Int32",
+    "type": "Edm.String",
+    "searchable": true,
+    "analyzer": "standard.lucene",
     "retrievable": true,
     "filterable": true,
     "sortable": true,
