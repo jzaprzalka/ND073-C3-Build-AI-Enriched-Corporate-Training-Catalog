@@ -1,0 +1,27 @@
+{
+  "@odata.context": "https://courselib-ai-search-service.search.windows.net/$metadata#indexers/$entity",
+  "@odata.etag": "\"0x8DF53863755764A\"",
+  "name": "courses-indexer",
+  "description": null,
+  "dataSourceName": "courses-datasource",
+  "skillsetName": "courses-skillset",
+  "targetIndexName": "courses",
+  "disabled": null,
+  "schedule": null,
+  "parameters": {
+    "batchSize": null,
+    "maxFailedItems": null,
+    "maxFailedItemsPerBatch": null,
+    "configuration": {}
+  },
+  "fieldMappings": [],
+  "outputFieldMappings": [
+    {
+      "sourceFieldName": "/document/description/keyPhrases",
+      "targetFieldName": "keyPhrases",
+      "mappingFunction": null
+    }
+  ],
+  "cache": null,
+  "encryptionKey": null
+}
