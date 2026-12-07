@@ -1,0 +1,7 @@
+{
+  "name": "corporate-training-catalog-api",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

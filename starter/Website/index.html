@@ -42,6 +42,13 @@
                         <input v-model="searchTerm" placeholder="Search for" class="input">
                     </div>
                     <div class="field">
+                        <label class="label">Search in</label>
+                        <b-select v-model="selectedIndex">
+                            <option value="courses">Courses</option>
+                            <option value="papers">Papers</option>
+                        </b-select>
+                    </div>
+                    <div class="field">
                         <button v-on:click="doSearch" class="button is-link">Search</button>
                     </div>
                 </div>
@@ -94,16 +101,6 @@
 
 <script>
     /* 
-        The following two constants configure this for your Cognitive Search. 
-        api-key is the key is found under 'Keys'
-        serviceUrl is found in the Overview
-    */
-    const opts = {
-        headers: {'Content-Type': 'application/json', 'api-key':'<insert key here>'}
-    }
-    const serviceUrl = 'https://<insert service name here>.search.windows.net'
-    
-    /* 
         This demo app uses Vue.js, a progressive framework for building user interfaces.  
         Full documentation can be found here: https://vuejs.org/v2/guide/index.html
     */
@@ -113,6 +110,7 @@
             return {
                 results: null,
                 searchTerm: 'azure',
+                selectedIndex: 'courses',
                 rating_average: 0,
                 availableFacets: [],
                 myfacets: []
@@ -129,16 +127,31 @@
         methods: {
             doSearch: function(event){
                 axios
-                    .get(`${this.baseUrl}&search=${encodeURIComponent(this.searchTerm)}&${this.filter}&facet=level`, opts)
+                    .get('/api/search', {
+                        params: {
+                            search: this.searchTerm,
+                            filter: this.filter,
+                            facet: this.selectedIndex === 'courses' ? 'level' : undefined,
+                            index: this.selectedIndex
+                        }
+                    })
                     .then(response => {
                         this.results = response.data.value; 
-                        this.availableFacets = response.data['@search.facets'].level;
+                        this.availableFacets =
+                            this.selectedIndex === 'courses'
+                                ? (response.data['@search.facets'] || {}).level || []
+                                : [];
                     })
             },
             doRefresh: function(event){
                 axios
-                    .get(`${this.baseUrl}&search=${encodeURIComponent(this.searchTerm)}&${this.filter}`,
-                        opts)
+                    .get('/api/search', {
+                        params: {
+                            search: this.searchTerm,
+                            filter: this.filter,
+                            index: this.selectedIndex
+                        }
+                    })
                     .then(response => {
                         this.results = response.data.value; 
                     })
@@ -150,14 +163,14 @@
                 and then, if facets have been selected by the users, add those as a pipe delimited string.
             */
             filter: function(){
+                if (this.selectedIndex === 'papers') {
+                    return '';
+                }
                 f = `$filter=rating_average%20ge%20${this.rating_average}`;
                 if(this.myfacets && this.myfacets.length > 0){
-                    f += `and search.in(level, '${this.myfacets.join('|')}' ,'|')`;
+                    f += ` and search.in(level, '${this.myfacets.join('|')}','|')`;
                 }
                 return f;
-            },
-            baseUrl: function(){
-                return `${serviceUrl}/indexes/azuretable-index/docs?api-version=2020-06-30`
             }
         }
     })
