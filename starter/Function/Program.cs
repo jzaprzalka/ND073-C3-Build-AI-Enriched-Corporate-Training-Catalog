@@ -5,20 +5,6 @@ using Microsoft.Extensions.Hosting;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
-var contentRoot = new DirectoryInfo(builder.Environment.ContentRootPath);
-
-while (contentRoot is not null)
-{
-    var envFile = Path.Combine(contentRoot.FullName, ".env");
-    if (File.Exists(envFile))
-    {
-        DotNetEnv.Env.Load(envFile);
-        break;
-    }
-
-    contentRoot = contentRoot.Parent;
-}
-
 builder.ConfigureFunctionsWebApplication();
 builder.Services
     .AddApplicationInsightsTelemetryWorkerService()
