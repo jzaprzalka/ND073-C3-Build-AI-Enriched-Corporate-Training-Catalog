@@ -5,9 +5,9 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -23,24 +23,25 @@ namespace Udacity.springerlookupdemo
           This is where you will configure your Spring API Key
           
         */
-        static readonly string apikey = "<insert API credential here>";
-        static readonly string springerapiendpoint = "http://api.springernature.com/openaccess/json";
+        // Read API key from environment variable
+        private static readonly string? apikey = Environment.GetEnvironmentVariable("OPENACCESS_API_KEY");
+        private static readonly Uri springerapiendpoint = new("https://api.springernature.com/openaccess/json");
 
         #region Class used to deserialize the request
         private class InputRecord
         {
             public class InputRecordData
             {
-                public string ArticleName { get; set; }
+                public string? ArticleName { get; set; }
             }
 
-            public string RecordId { get; set; }
-            public InputRecordData Data { get; set; }
+            public string? RecordId { get; set; }
+            public InputRecordData? Data { get; set; }
         }
 
         private class WebApiRequest
         {
-            public List<InputRecord> Values { get; set; }
+            public List<InputRecord>? Values { get; set; }
         }
         #endregion
 
@@ -61,8 +62,8 @@ namespace Udacity.springerlookupdemo
                 public string Message { get; set; } = string.Empty;
             }
 
-            public string RecordId { get; set; }
-            public OutputRecordData Data { get; set; }
+            public string? RecordId { get; set; }
+            public OutputRecordData? Data { get; set; }
             public List<OutputRecordMessage> Errors { get; set; } = new();
             public List<OutputRecordMessage> Warnings { get; set; } = new();
         }
@@ -73,18 +74,32 @@ namespace Udacity.springerlookupdemo
         }
         #endregion
 
-        [FunctionName("SpringerLookup")]
+        [Function("SpringerLookup")]
         public static async Task<IActionResult> Run(
-            [HttpTrigger(AuthorizationLevel.Function, "post", Route = null)] HttpRequest req, ILogger log)
+            [HttpTrigger(AuthorizationLevel.Function, "post", Route = null)] HttpRequest req,
+            FunctionContext context)
         {
-           log.LogInformation("Entity Search function: C# HTTP trigger function processed a request.");
+            context.GetLogger("SpringerLookup")
+                .LogInformation("Entity Search function: C# HTTP trigger function processed a request.");
+
+            if (string.IsNullOrWhiteSpace(apikey))
+            {
+                return new ObjectResult("OPENACCESS_API_KEY is not configured.")
+                {
+                    StatusCode = StatusCodes.Status500InternalServerError
+                };
+            }
 
             var response = new WebApiResponse
             {
                 Values = new List<OutputRecord>()
             };
 
-            string requestBody = new StreamReader(req.Body).ReadToEnd();
+            string requestBody;
+            using (var reader = new StreamReader(req.Body))
+            {
+                requestBody = await reader.ReadToEndAsync();
+            }
             var data = JsonConvert.DeserializeObject<WebApiRequest>(requestBody);
 
             // Do some schema validation
@@ -133,14 +148,12 @@ namespace Udacity.springerlookupdemo
         
         private static async Task<OutputRecord.OutputRecordData> GetEntityMetadata(string title)
         {
-            var uri = springerapiendpoint + "?q=title:\"" + title + "\"&api_key=" + apikey;
             var result = new OutputRecord.OutputRecordData();
 
+            var uri = $"{springerapiendpoint}?q={Uri.EscapeDataString($"title:\"{title}\"")}&api_key={Uri.EscapeDataString(apikey!)}";
+
             using (var client = new HttpClient())
-            using (var request = new HttpRequestMessage {
-                Method = HttpMethod.Get,
-                RequestUri = new Uri(uri)
-            })
+            using (var request = new HttpRequestMessage(HttpMethod.Get, uri))
             {
                 var httpResponse = await client.SendAsync(request);
                 httpResponse.EnsureSuccessStatusCode();
