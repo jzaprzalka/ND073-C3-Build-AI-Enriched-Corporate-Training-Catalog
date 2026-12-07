@@ -78,14 +78,6 @@
     "facetable": false
   },
   {
-    "name": "duration_minutes",
-    "type": "Edm.Int32",
-    "retrievable": true,
-    "filterable": true,
-    "sortable": true,
-    "facetable": false
-  },
-  {
     "name": "rating_count",
     "type": "Edm.Int32",
     "retrievable": true,
@@ -108,6 +100,14 @@
     "searchable": false,
     "filterable": false,
     "sortable": false,
+    "facetable": false
+  },
+  {
+    "name": "duration_minutes",
+    "type": "Edm.Int32",
+    "retrievable": true,
+    "filterable": true,
+    "sortable": true,
     "facetable": false
   }
 ]

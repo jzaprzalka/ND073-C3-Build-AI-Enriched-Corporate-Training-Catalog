@@ -145,12 +145,12 @@
     },
     {
       "name": "publicationDate",
-      "type": "Edm.DateTimeOffset",
+      "type": "Edm.String",
       "searchable": false,
       "filterable": true,
       "retrievable": true,
       "stored": true,
-      "sortable": true,
+      "sortable": false,
       "facetable": false,
       "key": false,
       "synonymMaps": []
