@@ -4,28 +4,20 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Udacity.springerlookupdemo
 {
     
     public static class SpringerLookup
     {
-        
-        /* 
-
-          This is where you will configure your Spring API Key
-          
-        */
-        // Read API key from environment variable
-        private static readonly string? apikey = Environment.GetEnvironmentVariable("OPENACCESS_API_KEY");
-        private static readonly Uri springerapiendpoint = new("https://api.springernature.com/openaccess/json");
+        private static readonly Uri arxivApiEndpoint = new("https://export.arxiv.org/api/query");
 
         #region Class used to deserialize the request
         private class InputRecord
@@ -54,6 +46,7 @@ namespace Udacity.springerlookupdemo
                 public string PublicationName { get; set; } = "";
                 public string Publisher { get; set; } = "";
                 public string DOI { get; set; } = "";
+                public string ArxivId { get; set; } = "";
                 public string PublicationDate { get; set; } = "";
             }
 
@@ -81,14 +74,6 @@ namespace Udacity.springerlookupdemo
         {
             context.GetLogger("SpringerLookup")
                 .LogInformation("Entity Search function: C# HTTP trigger function processed a request.");
-
-            if (string.IsNullOrWhiteSpace(apikey))
-            {
-                return new ObjectResult("OPENACCESS_API_KEY is not configured.")
-                {
-                    StatusCode = StatusCodes.Status500InternalServerError
-                };
-            }
 
             var response = new WebApiResponse
             {
@@ -143,34 +128,53 @@ namespace Udacity.springerlookupdemo
             return (ActionResult)new OkObjectResult(response);
         }
 
-        #region Methods to call the Springer API
+        #region Methods to call the arXiv Atom API
         
         
         private static async Task<OutputRecord.OutputRecordData> GetEntityMetadata(string title)
         {
             var result = new OutputRecord.OutputRecordData();
 
-            var uri = $"{springerapiendpoint}?q={Uri.EscapeDataString($"title:\"{title}\"")}&api_key={Uri.EscapeDataString(apikey!)}";
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return result;
+            }
+
+            var encodedQuery = Uri.EscapeDataString($"ti:\"{title}\"");
+            var uri = $"{arxivApiEndpoint}?search_query={encodedQuery}&max_results=3";
 
             using (var client = new HttpClient())
             using (var request = new HttpRequestMessage(HttpMethod.Get, uri))
             {
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("ArxivTitleFetcher/1.0");
                 var httpResponse = await client.SendAsync(request);
                 httpResponse.EnsureSuccessStatusCode();
                 string responseBody = await httpResponse.Content.ReadAsStringAsync();
-                var springerresults = JObject.Parse(responseBody);
-                var parsedresults = springerresults["records"]?.Children().ToList() ?? new List<JToken>();
+                var doc = XDocument.Parse(responseBody);
+                XNamespace atom = "http://www.w3.org/2005/Atom";
+                XNamespace arxiv = "http://arxiv.org/schemas/atom";
 
-                foreach (var t in parsedresults)
+                var entry = doc.Descendants(atom + "entry").FirstOrDefault();
+                if (entry is null)
                 {
-                    result.DOI = t.Value<string>("doi") ?? result.DOI;
-                    result.PublicationDate = t.Value<string>("publicationDate") ?? result.PublicationDate;
-                    result.PublicationName = t.Value<string>("publicationName") ?? result.PublicationName;
-                    result.Publisher = t.Value<string>("publisher") ?? result.Publisher;
+                    return result;
                 }
+
+                result.PublicationName = NormalizeWhitespace(entry.Element(atom + "title")?.Value);
+                result.PublicationDate = entry.Element(atom + "published")?.Value ?? "";
+                result.Publisher = "arXiv";
+                result.DOI = NormalizeWhitespace(entry.Element(arxiv + "doi")?.Value);
+                result.ArxivId = entry.Element(atom + "id")?.Value.Trim() ?? "";
             }
 
             return result;
+        }
+
+        private static string NormalizeWhitespace(string? value)
+        {
+            return string.Join(" ", (value ?? string.Empty).Split(
+                (char[]?)null,
+                StringSplitOptions.RemoveEmptyEntries));
         }
 
         
