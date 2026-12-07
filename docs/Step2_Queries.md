@@ -33,7 +33,8 @@ Results:
       "rating_count": 378,
       "rating_average": 4.69,
       "url": "https://docs.microsoft.com/en-us/learn/modules/deploy-azure-functions/?WT.mc_id=api_CatalogApi",
-      "duration_minutes": 46
+      "duration_minutes": 46,
+      "description": "Implement a CI/CD pipeline for Azure Functions."
     },
     {
       "@search.score": 3.232355,
@@ -52,7 +53,8 @@ Results:
       "rating_count": 378,
       "rating_average": 4.69,
       "url": "https://docs.microsoft.com/en-us/learn/modules/deploy-azure-functions/?WT.mc_id=api_CatalogApi",
-      "duration_minutes": 46
+      "duration_minutes": 46,
+      "description": "Implement a CI/CD pipeline for Azure Functions."
     },
     {
       "@search.score": 3.232355,
@@ -71,7 +73,8 @@ Results:
       "rating_count": 378,
       "rating_average": 4.69,
       "url": "https://docs.microsoft.com/en-us/learn/modules/deploy-azure-functions/?WT.mc_id=api_CatalogApi",
-      "duration_minutes": 46
+      "duration_minutes": 46,
+      "description": "Implement a CI/CD pipeline for Azure Functions."
     }
   ]
 }
@@ -1179,7 +1182,8 @@ Result:
         "niques",
         "ing",
         "tual"
-      ]
+      ],
+      "metadata_title": "Context-aware rule learning from smartphone data: survey, challenges and future directions"
     },
     {
       "@search.score": 0.099084586,
@@ -2322,7 +2326,8 @@ Result:
         "Eurographics",
         "ACM SIGGRAPH",
         "Creative Commons"
-      ]
+      ],
+      "metadata_title": "01-CVM0189.pdf"
     }
   ]
 }

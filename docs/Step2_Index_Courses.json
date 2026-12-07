@@ -1,5 +1,5 @@
 {
-  "@odata.etag": "\"0x8DF53CD3828856E\"",
+  "@odata.etag": "\"0x8DF54463A50741D\"",
   "name": "courses",
   "purviewEnabled": false,
   "fields": [
@@ -165,6 +165,19 @@
       "facetable": false,
       "key": false,
       "synonymMaps": []
+    },
+    {
+      "name": "description",
+      "type": "Edm.String",
+      "searchable": true,
+      "filterable": false,
+      "retrievable": true,
+      "stored": true,
+      "sortable": false,
+      "facetable": false,
+      "key": false,
+      "analyzer": "standard.lucene",
+      "synonymMaps": []
     }
   ],
   "scoringProfiles": [],
@@ -185,12 +198,19 @@
         "flightingOptIn": false,
         "rankingOrder": "BoostedRerankerScore",
         "prioritizedFields": {
+          "titleField": {
+            "fieldName": "title"
+          },
           "prioritizedContentFields": [
             {
-              "fieldName": "Key"
+              "fieldName": "description"
             }
           ],
-          "prioritizedKeywordsFields": []
+          "prioritizedKeywordsFields": [
+            {
+              "fieldName": "keyPhrases"
+            }
+          ]
         }
       }
     ]

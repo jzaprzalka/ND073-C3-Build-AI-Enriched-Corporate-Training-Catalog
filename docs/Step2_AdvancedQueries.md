@@ -1,77 +1,123 @@
-## 1. filtering `courses`
+Queries were run in Search Explorer against the corrected indexes.
 
+## 1. Courses: description search with filter on rating and duration
 Query:
 ```json
 {
-  "search": "*",
-  "filter": "source eq 'MS Learn' and level eq 'beginner'",
-  "select": "title,source,level,role,product",
+  "search": "\"machine learning\"",
+  "searchFields": "title,description",
+  "filter": "rating_average ge 4.5 and duration_minutes le 60",
+  "select": "title,description,source,rating_average,duration,duration_minutes",
   "count": true,
-  "top": 5
+  "top": 3
 }
 ```
 
-Results:
+Output:
 ```json
 {
   "@odata.context": "https://courselib-ai-search-service.search.windows.net/indexes('courses')/$metadata#docs(*)",
-  "@odata.count": 624,
+  "@odata.count": 55,
   "value": [
     {
-      "@search.score": 1,
+      "@search.score": 15.381994,
       "source": "MS Learn",
-      "title": "Run quality tests in your build pipeline by using Azure Pipelines",
-      "level": "beginner",
-      "role": "solution-architect",
-      "product": "azure-devops"
+      "title": "Train a machine learning model with Azure Machine Learning",
+      "duration": "40",
+      "rating_average": 4.63,
+      "duration_minutes": 40,
+      "description": "Train a machine learning model with Azure Machine Learning"
     },
     {
-      "@search.score": 1,
+      "@search.score": 15.381994,
       "source": "MS Learn",
-      "title": "Enable business users with key AI use cases",
-      "level": "beginner",
-      "role": "functional-consultant",
-      "product": "power-platform"
+      "title": "Automate machine learning model selection with Azure Machine Learning",
+      "duration": "25",
+      "rating_average": 4.66,
+      "duration_minutes": 25,
+      "description": "Automate machine learning model selection with Azure Machine Learning"
     },
     {
-      "@search.score": 1,
+      "@search.score": 15.381994,
       "source": "MS Learn",
-      "title": "Get started with AI Builder Text recognition",
-      "level": "beginner",
-      "role": "business-user",
-      "product": "ai-builder"
-    },
-    {
-      "@search.score": 1,
-      "source": "MS Learn",
-      "title": "Characterize DevOps Continuous Collaboration and Continuous Improvement",
-      "level": "beginner",
-      "role": "developer",
-      "product": "azure"
-    },
-    {
-      "@search.score": 1,
-      "source": "MS Learn",
-      "title": "Automate Node.js deployments with Azure Pipelines",
-      "level": "beginner",
-      "role": "solution-architect",
-      "product": "azure"
+      "title": "Use automated machine learning in Azure Machine Learning",
+      "duration": "45",
+      "rating_average": 4.75,
+      "duration_minutes": 45,
+      "description": "Use automated machine learning in Azure Machine Learning"
     }
   ]
 }
 ```
 
-## 2. Facets on Courses
+## 2. Courses: sorting by rating, then rating count (restricted to one source so ties are visible)
+Query:
 ```json
 {
   "search": "*",
-  "facets": ["source", "level", "role", "product"],
+  "filter": "product eq 'azure-machine-learning'",
+  "orderby": "rating_count desc",
+  "select": "title,rating_average,rating_count,product",
+  "top": 5
+}
+```
+
+Output:
+```json
+{
+  "@odata.context": "https://courselib-ai-search-service.search.windows.net/indexes('courses')/$metadata#docs(*)",
+  "value": [
+    {
+      "@search.score": 1,
+      "title": "Get started with AI on Azure",
+      "product": "azure-machine-learning",
+      "rating_count": 10997,
+      "rating_average": 4.78
+    },
+    {
+      "@search.score": 1,
+      "title": "Get started with AI on Azure",
+      "product": "azure-machine-learning",
+      "rating_count": 10997,
+      "rating_average": 4.78
+    },
+    {
+      "@search.score": 1,
+      "title": "Get started with AI on Azure",
+      "product": "azure-machine-learning",
+      "rating_count": 10997,
+      "rating_average": 4.78
+    },
+    {
+      "@search.score": 1,
+      "title": "Get started with AI on Azure",
+      "product": "azure-machine-learning",
+      "rating_count": 10997,
+      "rating_average": 4.78
+    },
+    {
+      "@search.score": 1,
+      "title": "Choose the best AI service for your needs",
+      "product": "azure-machine-learning",
+      "rating_count": 7268,
+      "rating_average": 4.78
+    }
+  ]
+}
+```
+
+## 3. Courses: facets
+Query:
+```json
+{
+  "search": "*",
+  "facets": ["source", "level", "role", "product", "keyPhrases,count:10"],
   "count": true,
   "top": 0
 }
 ```
 
-Result:
+Output:
 ```json
 {
   "@odata.context": "https://courselib-ai-search-service.search.windows.net/indexes('courses')/$metadata#docs(*)",
@@ -212,592 +258,227 @@ Result:
         "value": "power-automate",
         "count": 29
       }
+    ],
+    "keyPhrases": [
+      {
+        "value": "GitHub",
+        "count": 103
+      },
+      {
+        "value": "Azure Pipelines",
+        "count": 69
+      },
+      {
+        "value": "GitHub Actions",
+        "count": 66
+      },
+      {
+        "value": "module",
+        "count": 50
+      },
+      {
+        "value": "organization",
+        "count": 49
+      },
+      {
+        "value": "CI/CD pipeline",
+        "count": 48
+      },
+      {
+        "value": "Microsoft",
+        "count": 48
+      },
+      {
+        "value": "use",
+        "count": 48
+      },
+      {
+        "value": "DevOps taxonomy",
+        "count": 44
+      },
+      {
+        "value": "developers",
+        "count": 43
+      }
     ]
   },
   "value": []
 }
 ```
 
-## 3. Soring courses by rating
+## 4. Courses: sorting by duration
+Query:
 ```json
 {
   "search": "*",
-  "orderby": "rating_average desc",
-  "select": "title,source,rating_average",
+  "filter": "duration_minutes ge 1",
+  "orderby": "duration_minutes asc",
+  "select": "title,duration,duration_minutes",
   "top": 5
 }
 ```
 
+Output:
 ```json
 {
   "@odata.context": "https://courselib-ai-search-service.search.windows.net/indexes('courses')/$metadata#docs(*)",
   "value": [
     {
       "@search.score": 1,
-      "source": "MS Learn",
-      "title": "Get started with Git and GitHub in Visual Studio",
-      "rating_average": 5
+      "title": "Onboarding - Technology Policies ",
+      "duration": "1",
+      "duration_minutes": 1
     },
     {
       "@search.score": 1,
-      "source": "MS Learn",
-      "title": "Get started with Git and GitHub in Visual Studio",
-      "rating_average": 5
+      "title": "Onboarding - Time Tracking ",
+      "duration": "1",
+      "duration_minutes": 1
     },
     {
       "@search.score": 1,
-      "source": "MS Learn",
-      "title": "Get started with Git and GitHub in Visual Studio",
-      "rating_average": 5
+      "title": "Ethics in AI",
+      "duration": "1",
+      "duration_minutes": 1
     },
     {
       "@search.score": 1,
-      "source": "MS Learn",
-      "title": "Get started with Git and GitHub in Visual Studio",
-      "rating_average": 5
+      "title": "Remote work",
+      "duration": "1",
+      "duration_minutes": 1
     },
     {
       "@search.score": 1,
-      "source": "MS Learn",
-      "title": "Get started with Git and GitHub in Visual Studio",
-      "rating_average": 5
+      "title": "Workplace Health",
+      "duration": "1",
+      "duration_minutes": 1
     }
   ]
 }
 ```
 
-## 4. Facets on `library`
+## 5. Library: keyword filter and key phrase facet, with a small response
+Query:
 ```json
 {
   "search": "*",
-  "facets": ["persons", "organizations"],
+  "filter": "keyPhrases/any(k: k eq 'machine learning')",
+  "facets": ["keyPhrases,count:10"],
+  "select": "title",
   "count": true,
-  "top": 0
-}
-```
-
-```json
-{
-  "@odata.context": "https://courselib-ai-search-service.search.windows.net/indexes('papers')/$metadata#docs(*)",
-  "@odata.count": 20,
-  "@search.facets": {
-    "persons": [
-      {
-        "value": "Liu",
-        "count": 8
-      },
-      {
-        "value": "Zhu",
-        "count": 7
-      },
-      {
-        "value": "Lee",
-        "count": 6
-      },
-      {
-        "value": "Zhang",
-        "count": 6
-      },
-      {
-        "value": "Wang",
-        "count": 5
-      },
-      {
-        "value": "Yang",
-        "count": 5
-      },
-      {
-        "value": "Li",
-        "count": 4
-      },
-      {
-        "value": "Yu",
-        "count": 4
-      },
-      {
-        "value": "niques",
-        "count": 4
-      },
-      {
-        "value": "Bayes",
-        "count": 3
-      }
-    ],
-    "organizations": [
-      {
-        "value": "ACM",
-        "count": 9
-      },
-      {
-        "value": "IEEE",
-        "count": 9
-      },
-      {
-        "value": "SVM",
-        "count": 7
-      },
-      {
-        "value": "Springer",
-        "count": 7
-      },
-      {
-        "value": "Creative Commons",
-        "count": 6
-      },
-      {
-        "value": "Google",
-        "count": 5
-      },
-      {
-        "value": "Springer Nature",
-        "count": 5
-      },
-      {
-        "value": "Amazon",
-        "count": 4
-      },
-      {
-        "value": "ing",
-        "count": 4
-      },
-      {
-        "value": "s",
-        "count": 4
-      }
-    ]
-  },
-  "value": []
-}
-```
-
-## 5. Sorting by title in papers
-```json
-{
-  "search": "*",
-  "orderby": "title asc",
-  "select": "title,persons",
   "top": 5
 }
 ```
 
+Output:
+```json
+{
+  "@odata.context": "https://courselib-ai-search-service.search.windows.net/indexes('papers')/$metadata#docs(*)",
+  "@odata.count": 12,
+  "@search.facets": {
+    "keyPhrases": [
+      {
+        "value": "Fig.",
+        "count": 11
+      },
+      {
+        "value": "changes",
+        "count": 11
+      },
+      {
+        "value": "machine learning",
+        "count": 11
+      },
+      {
+        "value": "crossmark",
+        "count": 10
+      },
+      {
+        "value": "licenses",
+        "count": 10
+      },
+      {
+        "value": "link",
+        "count": 10
+      },
+      {
+        "value": "medium",
+        "count": 10
+      },
+      {
+        "value": "number",
+        "count": 10
+      },
+      {
+        "value": "Creative Commons Attribution 4.0 International License",
+        "count": 9
+      },
+      {
+        "value": "creativecommons",
+        "count": 9
+      }
+    ]
+  },
+  "value": [
+    {
+      "@search.score": 1,
+      "title": "Köchling-Wehner2020_Article_DiscriminatedByAnAlgorithmASys.pdf"
+    },
+    {
+      "@search.score": 1,
+      "title": "Liang-Lin2021_Article_MachineLearningForDigitalTry-o.pdf"
+    },
+    {
+      "@search.score": 1,
+      "title": "s13640-020-00545-z.pdf"
+    },
+    {
+      "@search.score": 1,
+      "title": "s40064-015-1515-4.pdf"
+    },
+    {
+      "@search.score": 1,
+      "title": "s40294-016-0016-9.pdf"
+    }
+  ]
+}
+```
+
+## 6. Library: sorting by title
+Query:
+```json
+{
+  "search": "*",
+  "orderby": "title asc",
+  "select": "title",
+  "top": 5
+}
+```
+
+Output:
 ```json
 {
   "@odata.context": "https://courselib-ai-search-service.search.windows.net/indexes('papers')/$metadata#docs(*)",
   "value": [
     {
       "@search.score": 1,
-      "title": "Köchling-Wehner2020_Article_DiscriminatedByAnAlgorithmASys.pdf",
-      "persons": [
-        "Alina Köchling1",
-        "Marius Claus Wehner1",
-        "Alina Köchling",
-        "Möhlmann",
-        "Zalmanson",
-        "Chalfin",
-        "Lindebaum",
-        "Silverman",
-        "Waller",
-        "Carey",
-        "Smith",
-        "Savage",
-        "Bales",
-        "Walker",
-        "Wilson",
-        "Suen",
-        "McDonald",
-        "McColl",
-        "Michelotti",
-        "Woods",
-        "Langer",
-        "Florentine",
-        "Raghavan",
-        "Lepri",
-        "Lee",
-        "Simbeck",
-        "Barocas",
-        "Selbst",
-        "Suresh",
-        "Guttag",
-        "Chander",
-        "Dwork",
-        "Diakopoulos",
-        "Dastin",
-        "Miller",
-        "Pasquale",
-        "Kaibel",
-        "Huselid",
-        "Ötting",
-        "Maier",
-        "Tambe",
-        "Cappelli",
-        "Russell",
-        "Norvig",
-        "Kaplan",
-        "Haenlein",
-        "Paschen",
-        "Shin",
-        "Murphy",
-        "Kael-",
-        "bling",
-        "Bengio",
-        "Deng",
-        "Yu",
-        "Kauermann",
-        "Kuechenhoff",
-        "Goodfellow",
-        "Kahneman",
-        "Friedman",
-        "Nissenbaum",
-        "Cheng",
-        "Hackett",
-        "Roscher",
-        "Veale",
-        "Datta",
-        "Barfield",
-        "Pagallo",
-        "Wolpert",
-        "Macready",
-        "Leventhal",
-        "Hardt",
-        "Persson",
-        "Bertrand",
-        "Frijters",
-        "Cascio",
-        "Aguinis",
-        "Meade",
-        "Fetzer",
-        "Roth",
-        "Bobko",
-        "Bartlett",
-        "Cropanzano",
-        "Cohen-Charash",
-        "Spector",
-        "Bauer",
-        "McCarthy",
-        "Hausknecht",
-        "Van Hoye",
-        "Petticrew",
-        "Roberts",
-        "Crossan",
-        "Apaydin",
-        "Siddaway",
-        "Gough",
-        "Lipsey",
-        "Ferguson",
-        "Brannick",
-        "Moher",
-        "Yarger",
-        "Varghese",
-        "Horton",
-        "Gil-Lafuente",
-        "Podsakoff",
-        "Morrison",
-        "ra"
-      ]
+      "title": "Köchling-Wehner2020_Article_DiscriminatedByAnAlgorithmASys.pdf"
     },
     {
       "@search.score": 1,
-      "title": "Liang-Lin2021_Article_MachineLearningForDigitalTry-o.pdf",
-      "persons": [
-        "Junbang Liang1",
-        "Ming C. Lin1",
-        "J. Liang",
-        "M. C. Lin",
-        "Liang",
-        "Lin",
-        "Young",
-        "Poisson",
-        "Yang",
-        "Qiao",
-        "Frobenius",
-        "Huang",
-        "Wang",
-        "Zheng, Z. H.",
-        "Zhang, H. T",
-        "Zhang, F. L.",
-        "Mu",
-        ". J.",
-        "Dibra",
-        "Jain, H.",
-        "Öztireli,",
-        "Ziegler, R.",
-        "M. HS-Nets",
-        "Bălan, A. O.",
-        "Black, M. J.",
-        "Forsyth",
-        "Torr, P.",
-        "Lassner, C.",
-        "Romero, J.",
-        "Kiefel, M",
-        "Bogo, F",
-        "Black",
-        "J",
-        "Gehler, P. V.",
-        "Loper",
-        "M.",
-        "Mahmood",
-        "N",
-        "Pons-Moll, G.",
-        "Wei",
-        "Ramakrishna, V",
-        "Kanade, T.",
-        "Sheikh",
-        "Cao, Z.",
-        "Simon, T.",
-        "Wei, S.",
-        "Y",
-        "Mehta",
-        "Sridhar, S",
-        "Sotnychenko, O.",
-        "Rhodin, H.",
-        "Shafiei, M",
-        "Seidel, H.",
-        "P",
-        "Xu",
-        "W",
-        "Casas, D",
-        "Theobalt",
-        "Alldieck, T.",
-        "Magnor, M.",
-        "Theobalt, C",
-        "Moll, G.",
-        "Kanazawa",
-        "A.",
-        "Jacobs, D. W.",
-        "Malik, J.",
-        "Varol",
-        "G.",
-        "Ceylan, D",
-        "Russell, B.",
-        "Yang, J.",
-        "Laptev, I. Bodynet",
-        "Zheng",
-        "Z",
-        "Yu, T.",
-        "Wei, Y.",
-        "Dai, Q.",
-        "Liu, Y. Deephuman",
-        "Saito",
-        "S",
-        "Huang, Z.",
-        "Natsume, R.",
-        "Morishima, S.",
-        "Kanazawa, A.",
-        "Li, H.",
-        "Zhu",
-        "Tung, T. Denserac",
-        "Smith",
-        "Loper, M.",
-        "Mavroidis, P",
-        "Romero",
-        "Alldieck",
-        "T.",
-        "Bhatnagar",
-        "B. L",
-        "Kolotouros",
-        "N.",
-        "Pavlakos, G.",
-        "Daniilidis",
-        "Liang, J.",
-        "Lin, M. C.",
-        "Pan, Z. R.",
-        "Amert, T.",
-        "Wang, K.",
-        "Yu, L.",
-        "Berg, T.",
-        "Lin, M",
-        "C",
-        "Yang, S.",
-        "Lin, M. C",
-        "Y. L.",
-        "Liang, J. B.",
-        "Koltun",
-        "De Avila Belbute-Peres",
-        "Smith, K. A.",
-        "Allen, K.",
-        "Tenenbaum, J.",
-        "Kolter, J. Z.",
-        "Degrave",
-        "J.",
-        "Hermans, M",
-        "Dambre, J.",
-        "Wyffels, F.",
-        "Liu, J.",
-        "Spielberg, A.",
-        "Freeman, W. T.",
-        "Wu, J.",
-        "Rus",
-        "W. ChainQueen",
-        "Anderson",
-        "L",
-        "Li",
-        "Carr, N.",
-        "Ragan-Kelley, J.",
-        "Durand, F.",
-        "Liu",
-        ". X",
-        "Zeng",
-        "Bruniaux",
-        "Wang, J.",
-        "Yao, J.",
-        "Zhao, H.",
-        ". Y.",
-        "Popović, J.",
-        "Mitra",
-        "Junbang Liang",
-        "Ming C. Lin",
-        "Elizabeth",
-        "Stevinson Iribe",
-        "John R.",
-        "Louise S.",
-        "Emerita"
-      ]
+      "title": "Liang-Lin2021_Article_MachineLearningForDigitalTry-o.pdf"
     },
     {
       "@search.score": 1,
-      "title": "s13173-013-0117-7.pdf",
-      "persons": [
-        "Paulo Henrique Pisani",
-        "Ana Carolina Lorena",
-        "P. H. Pisani",
-        "A. C. Lorena",
-        "Braz",
-        "J Braz",
-        "sion",
-        "erence",
-        "Mendeley",
-        "Gaines",
-        "gally",
-        "Montalvao",
-        "Giot",
-        "Killourhy",
-        "Maxion",
-        "Rodrigues",
-        "Hosseinzadeh",
-        "Krishnan",
-        "Bartlow",
-        "Cukic",
-        "Chang",
-        "Montalvao Filho",
-        "Freire",
-        "Gunetti",
-        "Piccardi",
-        "Monrose",
-        "Rubin",
-        "Yu e Cho",
-        "Picardi",
-        "jeffrey allen",
-        "drizzle"
-      ]
+      "title": "s13173-013-0117-7.pdf"
     },
     {
       "@search.score": 1,
-      "title": "s13640-018-0373-8.pdf",
-      "persons": [
-        "Boping Zhang",
-        "Zhang",
-        "eling",
-        "Huang",
-        "Cheng",
-        "hance",
-        "Gabor",
-        "quency",
-        "sional",
-        "den layer",
-        "ameter",
-        "Gaussian",
-        "ian Laplace",
-        "jacent",
-        "Harris",
-        "Zhu",
-        "nally",
-        "ginal",
-        "Yang",
-        "Patras",
-        "P",
-        "mak",
-        "nique",
-        "isosceles",
-        "ton",
-        "gine",
-        "ority",
-        "path",
-        "chants"
-      ]
+      "title": "s13640-018-0373-8.pdf"
     },
     {
       "@search.score": 1,
-      "title": "s13640-020-00545-z.pdf",
-      "persons": [
-        "Haoliang Cui1",
-        "Shuai Shao2*",
-        "Shaozhang Niu1",
-        "Chengjie Shi3",
-        "Lingyu Zhou1",
-        "Cui",
-        "Kim",
-        "Liu",
-        "Peters",
-        "Devlin",
-        "Wu",
-        "Malli",
-        "Chen",
-        "Ning",
-        "Yin",
-        "nally",
-        "Bayes",
-        "phrase",
-        "D j",
-        "j j",
-        "Haoliang Cui",
-        "Shuai Shao",
-        "Y. Bengio",
-        "R. Ducharme",
-        "P. Vincent",
-        "J. Mach.",
-        "Kim Y.",
-        "R. Johnson",
-        "T. Zhang",
-        "Otter D W",
-        "Medina J R",
-        "Kalita J K",
-        "R. Jozefowicz",
-        "W. Zaremba",
-        "I. Sutskever",
-        "Liu P",
-        "Qiu X",
-        "Huang X",
-        "Peters M E",
-        "Neumann M",
-        "Iyyer M",
-        "A. Vaswani",
-        "N. Shazeer",
-        "N. Parmar",
-        "Devlin J",
-        "Chang M W",
-        "Lee K",
-        "L. Wu",
-        "M. Malli",
-        "N. Said",
-        "A. Fadlallah",
-        "W. Chen",
-        "M. Ning",
-        "Libo",
-        "Sun S",
-        "Cheng Y",
-        "Gan Z",
-        "Yalniz I Z",
-        "Jégou H",
-        "Chen K",
-        "Yaqiong Qiao",
-        "Xiangyang Luo",
-        "Chenliang Li",
-        "Jinwei Wang",
-        "Hao Wang",
-        "Jian Li",
-        "Yun-Qing Shi",
-        "Sunil Kr. Jha"
-      ]
+      "title": "s13640-020-00545-z.pdf"
     }
   ]
 }
