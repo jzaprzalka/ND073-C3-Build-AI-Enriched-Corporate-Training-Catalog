@@ -166,9 +166,9 @@
                 if (this.selectedIndex === 'papers') {
                     return '';
                 }
-                f = `$filter=rating_average%20ge%20${this.rating_average}`;
+                f = `rating_average ge ${this.rating_average}`;
                 if(this.myfacets && this.myfacets.length > 0){
-                    f += ` and search.in(level, '${this.myfacets.join('|')}','|')`;
+                    f += ` and search.in(level, '${this.myfacets.join('|')}', '|')`;
                 }
                 return f;
             }

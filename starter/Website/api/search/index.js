@@ -35,7 +35,10 @@ module.exports = async function (context, req) {
         parameters.set('search', search);
     }
     if (filter) {
-        parameters.set('$filter', filter);
+        parameters.set(
+            '$filter',
+            filter.replace(/^\$filter=/i, '')
+        );
     }
     if (facet) {
         parameters.set('facet', facet);
